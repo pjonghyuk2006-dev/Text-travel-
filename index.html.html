@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>숨은 소도시 찾기</title>
+<style>
+/* 기본 스타일 초기화 */
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+}
+
+body {
+color: #333;
+background-color: #fcfbf7;
+line-height: 1.7;
+scroll-behavior: smooth;
+}
+
+/* 네비게이션 바 (헤더) */
+header {
+position: fixed;
+top: 0;
+width: 100%;
+background-color: rgba(255, 255, 255, 0.95);
+backdrop-filter: blur(5px);
+box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+z-index: 1000;
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 18px 30px;
+}
+
+.logo {
+font-size: 1.3rem;
+font-weight: bold;
+color: #2c3e50;
+text-decoration: none;
+letter-spacing: -0.5px;
+}
+
+/* 햄버거 버튼 */
+.hamburger {
+cursor: pointer;
+display: flex;
+flex-direction: column;
+gap: 6px;
+padding: 5px;
+}
+
+.hamburger div {
+width: 26px;
+height: 2.5px;
+background-color: #333;
+transition: all 0.3s;
+border-radius: 2px;
+}
+
+/* 드롭다운 메뉴 */
+.nav-menu {
+position: absolute;
+top: 65px;
+right: 30px;
+background-color: #ffffff;
+box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+border-radius: 12px;
+overflow: hidden;
+display: none;
+flex-direction: column;
+border: 1px solid #eaeaea;
+width: 200px;
+}
+
+.nav-menu.active {
+display: flex;
+}
+
+.nav-menu a {
+padding: 15px 20px;
+text-decoration: none;
+color: #444;
+font-weight: 500;
+border-bottom: 1px solid #f5f5f5;
+transition: all 0.2s;
+}
+
+.nav-menu a:last-child {
+border-bottom: none;
+}
+
+.nav-menu a:hover {
+background-color: #f9f6f0;
+color: #8fa89b;
+}
+
+/* 섹션 공통 스타일 */
+section {
+padding: 120px 20px 80px;
+min-height: 100vh;
+max-width: 900px;
+margin: 0 auto;
+}
+
+h2 {
+font-size: 2.2rem;
+margin-bottom: 30px;
+color: #2c3e50;
+text-align: center;
+font-weight: 700;
+}
+
+/* 홈 화면 */
+#home {
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+background: linear-gradient(135deg, #f4f7f5 0%, #e6ece9 100%);
+border-radius: 0 0 40px 40px;
+max-width: 100%;
+padding: 0 20px;
+}
+
+.hero-title {
+font-size: 3.2rem;
+font-weight: 800;
+color: #2e4a3f;
+line-height: 1.3;
+margin-bottom: 25px;
+}
+
+.start-btn {
+padding: 18px 50px;
+font-size: 1.25rem;
+font-weight: 700;
+color: white;
+background-color: #5d7a68;
+border: none;
+border-radius: 35px;
+cursor: pointer;
+box-shadow: 0 6px 15px rgba(93, 122, 104, 0.3);
+transition: all 0.3s;
+}
+
+.start-btn:hover {
+background-color: #4a6253;
+transform: translateY(-3px);
+box-shadow: 0 8px 20px rgba(93, 122, 104, 0.4);
+}
+
+/* 소개 화면 */
+#about .about-card {
+background: white;
+padding: 40px;
+border-radius: 20px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+border: 1px solid #f0ede6;
+}
+
+#about p {
+font-size: 1.15rem;
+color: #555;
+margin-bottom: 20px;
+text-align: justify;
+}
+#about p:last-child { margin-bottom: 0; }
+
+/* 테스트 화면 */
+#test-container {
+background: white;
+padding: 50px 40px;
+border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+border: 1px solid #f0ede6;
+text-align: center;
+min-height: 400px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+}
+
+.progress-bar {
+width: 100%;
+height: 6px;
+background-color: #eee;
+border-radius: 3px;
+margin-bottom: 30px;
+overflow: hidden;
+}
+
+.progress-inner {
+height: 100%;
+width: 20%;
+background-color: #8fa89b;
+transition: width 0.3s ease;
+}
+
+.question {
+font-size: 1.5rem;
+font-weight: 700;
+margin-bottom: 35px;
+color: #333;
+word-break: keep-all;
+}
+
+.answers {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+
+.answer-btn {
+padding: 18px 25px;
+font-size: 1.1rem;
+background-color: #faf9f5;
+border: 1px solid #e6e3da;
+border-radius: 12px;
+cursor: pointer;
+transition: all 0.2s;
+text-align: left;
+color: #444;
+font-weight: 500;
+}
+
+.answer-btn:hover {
+background-color: #eef3f0;
+border-color: #8fa89b;
+color: #2e4a3f;
+}
+
+#result-box {
+display: none;
+animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.result-city {
+font-size: 2.5rem;
+font-weight: 800;
+color: #2e4a3f;
+margin: 20px 0 10px;
+letter-spacing: -1px;
+}
+
+.result-keywords {
+font-size: 1.3rem;
+font-weight: 600;
+color: #c07d60;
+margin-bottom: 25px;
+}
+
+.result-desc {
+font-size: 1.15rem;
+color: #666;
+margin-bottom: 35px;
+line-height: 1.8;
+word-break: keep-all;
+}
+
+/* 소도시 소개 화면 */
+.city-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 25px;
+margin-top: 20px;
+}
+
+.city-card {
+background: white;
+padding: 30px;
+border-radius: 16px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+border: 1px solid #f0ede6;
+transition: all 0.3s;
+}
+
+.city-card:hover {
+transform: translateY(-5px);
+box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+}
+
+.city-card h4 {
+color: #2e4a3f;
+font-size: 1.35rem;
+margin-bottom: 12px;
+font-weight: 700;
+}
+
+.city-card ul {
+list-style: none;
+color: #666;
+margin-top: 15px;
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+}
+
+.city-card li {
+background-color: #f3f5f4;
+padding: 4px 12px;
+border-radius: 20px;
+font-size: 0.9rem;
+color: #555;
+}
+
+.theme-title {
+margin-top: 40px;
+font-size: 1.5rem;
+color: #444;
+border-left: 4px solid #5d7a68;
+padding-left: 12px;
+margin-bottom: 20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<a href="#home" class="logo">로컬 젬(Local Gem)</a>
+<div class="hamburger" onclick="toggleMenu()">
+<div></div>
+<div></div>
+<div></div>
+</div>
+<nav class="nav-menu" id="navMenu">
+<a href="#about" onclick="toggleMenu()">제작 이유</a>
+<a href="#test" onclick="toggleMenu()">테스트하기</a>
+<a href="#cities" onclick="toggleMenu()">소도시 소개</a>
+</nav>
+</header>
+
+<section id="home">
+<h1 class="hero-title">나의 취향에 딱 맞는<br>숨은 소도시 찾기</h1>
+<p style="margin-bottom: 35px; font-size: 1.25rem; color: #555;">남들이 다 가는 뻔한 여행지 대신,<br>나만을 위해 기다려온 보석 같은 국내 소도시를 추천해 드립니다.</p>
+<button class="start-btn" onclick="startTest()">테스트 시작하기</button>
+</section>
+
+<section id="about">
+<h2>이 웹사이트를 만든 이유</h2>
+<div class="about-card">
+<p>
+오늘날 많은 사람들이 미디어나 SNS에 자주 노출되는 유명 관광지만 찾고 있습니다. 이로 인해 특정 유명 여행지는 과도한 인파로 몸살을 앓는 반면, 대중에게 크게 알려지지 않은 전국의 수많은 아름다운 소도시들은 관광객의 발길이 끊겨 지역 경제가 침체되는 심각한 양극화 문제에 직면해 있습니다.
+</p>
+<p>
+우리는 이 문제를 해결하고자 숨겨진 소도시들의 가치를 재발견하고, 사용자의 세분화된 취향과 니즈에 맞춤형으로 여행지를 제안하는 서비스를 기획했습니다.
+</p>
+<p>
+번잡함을 벗어나 나만의 평온함을 누릴 수 있는 여행지를 발견함으로써, 여행자에게는 최고의 힐링을 선사하고 소도시에는 새로운 활력을 불어넣는 상생의 발걸음이 되기를 기대합니다.
+</p>
+</div>
+</section>
+
+<section id="test">
+<h2>여행지 추천 테스트</h2>
+<div id="test-container">
+<div id="quiz-box">
+<div class="progress-bar">
+<div class="progress-inner" id="progress-bar-inner"></div>
+</div>
+<div class="question" id="question-text">질문이 로딩 중입니다...</div>
+<div class="answers" id="answer-buttons"></div>
+</div>
+
+<div id="result-box">
+<p style="font-size: 1.1rem; color: #888; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">당신을 위한 단 하나의 소도시</p>
+<div class="result-city" id="result-city-name">도시 이름</div>
+<div class="result-keywords" id="result-city-keywords">주요 명소</div>
+<div class="result-desc" id="result-city-desc">상세 설명</div>
+<button class="start-btn" onclick="resetTest()" style="font-size: 1rem; padding: 12px 30px;">테스트 다시 하기</button>
+</div>
+</div>
+</section>
+
+<section id="cities">
+<h2>추천 소도시 정보 목록</h2>
+
+<h3 class="theme-title">🌊 탁 트인 바다와 해안 중심 소도시</h3>
+<div class="city-grid">
+<div class="city-card">
+<h4>강원 고성</h4>
+<p>에메랄드빛 맑고 조용한 동해 바다를 품은 곳</p>
+<ul><li>깨끗한 동해 바다</li><li>화진포</li><li>송지호</li></ul>
+</div>
+<div class="city-card">
+<h4>강원 삼척</h4>
+<p>웅장한 해안 절경과 신비로운 동굴 탐험이 가능한 곳</p>
+<ul><li>해안 절경</li><li>환선굴</li><li>장호항</li></ul>
+</div>
+<div class="city-card">
+<h4>경북 울진</h4>
+<p>울창한 소나무 숲길과 따뜻한 온천욕을 동시에 즐기는 곳</p>
+<ul><li>금강소나무숲</li><li>덕구온천</li><li>해안도로</li></ul>
+</div>
+<div class="city-card">
+<h4>경북 영덕</h4>
+<p>끝없이 펼쳐진 푸른 해안선을 따라 걷는 도보 여행의 성지</p>
+<ul><li>블루로드</li><li>해안 풍경</li></ul>
+</div>
+<div class="city-card">
+<h4>충남 태안</h4>
+<p>아름다운 리아스식 해안과 황홀한 노을이 맞이하는 곳</p>
+<ul><li>해안국립공원</li><li>꽃지해수욕장</li></ul>
+</div>
+</div>
+
+<h3 class="theme-title">🌲 깊은 자연과 온전한 힐링 중심 소도시</h3>
+<div class="city-grid">
+<div class="city-card">
+<h4>충북 단양</h4>
+<p>아찔한 높이의 하늘 위에서 남한강의 풍경을 내려다보는 곳</p>
+<ul><li>만천하스카이워크</li><li>패러글라이딩</li></ul>
+</div>
+<div class="city-card">
+<h4>충북 제천</h4>
+<p>잔잔한 호수와 푸른 산이 어우러져 마음이 평온해지는 곳</p>
+<ul><li>의림지</li><li>청풍호</li></ul>
+</div>
+<div class="city-card">
+<h4>전남 보성</h4>
+<p>끝없이 펼쳐진 싱그러운 초록빛 융단 속을 거니는 곳</p>
+<ul><li>녹차밭</li><li>편백숲</li></ul>
+</div>
+<div class="city-card">
+<h4>전남 장성</h4>
+<p>유서 깊은 사찰과 머리가 맑아지는 치유의 숲을 걷는 곳</p>
+<ul><li>백양사</li><li>축령산 편백숲</li></ul>
+</div>
+<div class="city-card">
+<h4>전북 무주</h4>
+<p>청정 자연 속에서 반딧불이를 만나고 명산을 오르는 곳</p>
+<ul><li>덕유산</li><li>반딧불 축제</li></ul>
+</div>
+</div>
+</section>
+
+<script>
+function toggleMenu() {
+const menu = document.getElementById('navMenu');
+menu.classList.toggle('active');
+}
+
+function startTest() {
+window.location.href = '#test';
+resetTest();
+}
+
+// 정교하고 구체적인 5개 질문 세트
+const questions = [
+{
+q: "Q1. 여행지에 도착해 가장 먼저 마주하고 싶은 풍경은 무엇인가요?",
+answers: [
+{ text: "가슴이 뻥 뚫릴 정도로 푸르고 드넓은 수평선의 바다 🌊", weights: { goseong:3, samcheok:3, uljin:2, yeongdeok:3, taean:3 } },
+{ text: "마음이 차분해지고 머리가 맑아지는 깊은 산과 초록빛 숲 🌲", weights: { danyang:3, jecheon:3, boseong:3, jangseong:3, muju:3 } }
+]
+},
+{
+q: "Q2. 이번 휴가에서 내가 가장 채우고 싶은 시간은 어떤 모습인가요?",
+answers: [
+{ text: "복잡한 생각은 비우고 가만히 앉아 풍경을 감상하는 온전한 휴식 ☕", weights: { goseong:3, uljin:3, taean:3, jecheon:2, boseong:2, jangseong:3 } },
+{ text: "새로운 자극을 받고, 활기차게 명소나 액티비티를 즐기는 경험 🏃‍♂️", weights: { samcheok:3, yeongdeok:3, danyang:3, muju:3 } }
+]
+},
+{
+q: "Q3. 여행을 하면서 가장 걸어보고 싶은 길을 고른다면?",
+answers: [
+{ text: "시원한 파도 소리가 귀를 스치는 상쾌한 해안길이나 도보 코스 👣", weights: { goseong:2, samcheok:2, uljin:2, yeongdeok:3, taean:2 } },
+{ text: "역사가 느껴지는 조용한 사찰이나 잔잔하고 평화로운 호숫가 산책로 🍃", weights: { danyang:1, jecheon:3, boseong:2, jangseong:3, muju:2 } }
+]
+},
+{
+q: "Q4. 여행지에서 마주하는 콘텐츠 중 내 마음을 더 설레게 하는 것은?",
+answers: [
+{ text: "온천욕을 즐기거나 피톤치드 가득한 숲에서 즐기는 웰니스 건강 케어 🧖‍♂️", weights: { uljin:4, jangseong:4, boseong:3, goseong:1 } },
+{ text: "하늘을 날아보는 체험이나 신비로운 동굴 탐험, 화려한 지역 축제 🎈", weights: { samcheok:3, danyang:4, muju:4, yeongdeok:1, taean:1 } }
+]
+},
+{
+q: "Q5. 이 여행을 영원히 기억 속에 남겨줄 최고의 순간은?",
+answers: [
+{ text: "하늘과 온 세상을 황금빛, 붉은빛으로 물들이는 환상적인 일몰 보기 🌅", weights: { taean:4, goseong:2, yeongdeok:2, jecheon:2 } },
+{ text: "청정 구역 밤하늘에서 반짝이는 무수한 별빛이나 낭만적인 반딧불이 만나기 ✨", weights: { muju:4, boseong:2, danyang:1, samcheok:1, uljin:1, jangseong:1 } }
+]
+}
+];
+
+// 10개 소도시에 대한 단독 상세 정보 결과 데이터 매칭
+const cityData = {
+goseong: { name: "강원 고성", keywords: "깨끗한 동해 바다 · 화진포 · 송지호", desc: "당신은 번잡함을 완벽하게 피해 조용하고 맑은 자연을 즐기고 싶어 하시는군요! 때 묻지 않은 투명한 동해 바다를 바라보며 해변을 산책하고, 드넓은 화진포와 송지호 호수에서 깊은 내면의 평화를 채워보세요." },
+samcheok: { name: "강원 삼척", keywords: "해안 절경 · 환선굴 · 장호항", desc: "활동적이면서도 웅장한 자연을 원하는 당신에게 딱 맞는 곳입니다. 한국의 나폴리라 불리는 장호항에서 투명 카약을 타거나, 기암괴석이 펼쳐진 해안 절경을 감상하고 대규모 천연동굴인 환선굴의 신비로움을 탐험해 보세요." },
+uljin: { name: "경북 울진", keywords: "금강소나무숲 · 덕구온천 · 해안도로", desc: "몸과 마음의 완전한 힐링(웰니스)이 필요한 당신을 위한 맞춤 여행지입니다. 국내 최고의 금강소나무 숲길을 걸으며 숨을 고르고, 자연적으로 용출되는 덕구온천의 따뜻한 물에 몸을 담가 일상의 피로를 말끔히 씻어내 보세요." },
+yeongdeok: { name: "경북 영덕", keywords: "블루로드 · 해안 풍경", desc: "상쾌한 바닷바람을 맞으며 두 발로 직접 풍경을 담아내는 여행을 선호하시는군요! 대한민국 최고의 해안 트레킹 코스인 '영덕 블루로드'를 따라 걸으며 푸른 동해 바다와 조용한 어촌 마을의 고즈넉한 매력에 푹 빠져보세요." },
+taean: { name: "충남 태안", keywords: "해안국립공원 · 꽃지해수욕장", desc: "로맨틱하고 평화로운 휴식이 필요한 당신에게 제격입니다. 끝없이 이어지는 부드러운 서해안 국립공원을 거닐고, 저녁이 되면 꽃지해수욕장에서 온 세상을 붉게 물들이는 황홀한 낙조를 바라보며 최고의 위로를 받아보세요." },
+danyang: { name: "충북 단양", keywords: "만천하스카이워크 · 패러글라이딩", desc: "아찔하고 짜릿한 모험을 꿈꾸는 당신을 만족시킬 역동적인 소도시입니다. 남한강 굽이치는 절경을 향해 하늘을 나는 패러글라이딩에 도전하고, 만천하스카이워크에 올라 발밑으로 펼쳐지는 짜릿한 스릴과 아름다운 산세를 한눈에 담아보세요." },
+jecheon: { name: "충북 제천", keywords: "의림지 · 청풍호", desc: "산과 거대한 호수가 만들어내는 우아한 동양화 같은 풍경 속에서 마음을 가다듬고 싶으시군요. 역사 깊은 저수지 의림지를 조용히 거닐거나 청풍호반 케이블카를 타고 호수 위에 떠 있는 듯한 비경을 바라보며 사색의 시간을 가져보세요." },
+boseong: { name: "전남 보성", keywords: "녹차밭 · 편백숲", desc: "눈이 편안해지는 초록색 융단 속에서 감성적인 휴식을 취하고 싶으시군요. 끝없이 펼쳐진 대한다원의 푸른 녹차밭 사잇길을 산책하며 싱그러운 차 향기를 맡고, 인근 편백나무 숲에서 가만히 숨 쉬는 것만으로도 영혼이 정화되는 기분을 느낄 수 있습니다." },
+jangseong: { name: "전남 장성", keywords: "백양사 · 축령산 편백숲", desc: "복잡한 현대 사회를 잠시 떠나 자연의 품에서 완전한 치유를 원하시는군요. 가을이면 붉게 물드는 고즈넉한 백양사에서 마음을 내리고, 국내 최대 규모를 자랑하는 축령산 인공 편백나무 숲길에서 진정한 산림욕을 경험해 보세요." },
+muju: { name: "전북 무주", keywords: "덕유산 · 반딧불 축제", desc: "오염되지 않은 청정 자연의 경이로움을 온몸으로 느끼고 싶으신 당신! 장엄한 덕유산의 등산로를 따라 자연의 웅장함을 감상하고, 밤이 되면 맑은 하늘 아래 반딧불이가 빛을 발하는 신비롭고 동화 같은 축제의 현장을 직접 경험해 보세요." }
+};
+
+// 완벽한 단일 도시 추천을 위해 동점을 방지하는 미세 가중치 (Tie-Breaker)
+const tieBreakers = { goseong: 0.01, samcheok: 0.02, uljin: 0.03, yeongdeok: 0.04, taean: 0.05, danyang: 0.06, jecheon: 0.07, boseong: 0.08, jangseong: 0.09, muju: 0.10 };
+
+let currentQuestionIndex = 0;
+let userScores = { goseong:0, samcheok:0, uljin:0, yeongdeok:0, taean:0, danyang:0, jecheon:0, boseong:0, jangseong:0, muju:0 };
+
+function renderQuestion() {
+const questionText = document.getElementById('question-text');
+const answerButtons = document.getElementById('answer-buttons');
+const progressInner = document.getElementById('progress-bar-inner');
+
+answerButtons.innerHTML = '';
+document.getElementById('quiz-box').style.display = 'block';
+document.getElementById('result-box').style.display = 'none';
+
+// 진행 바 업데이트
+const progressPercent = ((currentQuestionIndex + 1) / questions.length) * 100;
+progressInner.style.width = `${progressPercent}%`;
+
+const currentQ = questions[currentQuestionIndex];
+questionText.innerText = currentQ.q;
+
+currentQ.answers.forEach(answer => {
+const btn = document.createElement('button');
+btn.innerText = answer.text;
+btn.className = 'answer-btn';
+btn.onclick = () => selectAnswer(answer.weights);
+answerButtons.appendChild(btn);
+});
+}
+
+function selectAnswer(weights) {
+// 선택한 답변의 가중치를 유저 점수에 누적
+for (let city in weights) {
+if (userScores[city] !== undefined) {
+userScores[city] += weights[city];
+}
+}
+
+currentQuestionIndex++;
+
+if (currentQuestionIndex < questions.length) {
+renderQuestion();
+} else {
+showResult();
+}
+}
+
+function showResult() {
+document.getElementById('quiz-box').style.display = 'none';
+document.getElementById('result-box').style.display = 'block';
+
+// 동점 방지용 가중치 합산
+let finalScores = { ...userScores };
+for (let city in tieBreakers) {
+finalScores[city] += tieBreakers[city];
+}
+
+// 가장 점수가 높은 단 하나의 도시 키 찾기
+let highestCityKey = Object.keys(finalScores).reduce((a, b) => finalScores[a] > finalScores[b] ? a : b);
+const winner = cityData[highestCityKey];
+
+// 화면에 단 하나의 소도시 결과 매칭
+document.getElementById('result-city-name').innerText = winner.name;
+document.getElementById('result-city-keywords').innerText = winner.keywords;
+document.getElementById('result-city-desc').innerText = winner.desc;
+}
+
+function resetTest() {
+currentQuestionIndex = 0;
+userScores = { goseong:0, samcheok:0, uljin:0, yeongdeok:0, taean:0, danyang:0, jecheon:0, boseong:0, jangseong:0, muju:0 };
+renderQuestion();
+}
+
+window.onload = renderQuestion;
+</script>
+</body>
+</html>
